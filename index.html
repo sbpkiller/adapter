@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@sbpkiller | Official</title>
+    <style>
+        :root {
+            --main-green: #00ff41;
+            --bg-dark: #050d05;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Спокойный анимированный фон */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #051405, #0a240a, #0d2d0d, #051405);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Анимация появления контента при загрузке */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s ease forwards;
+        }
+        .reveal:nth-child(1) { animation-delay: 0.2s; }
+        .reveal:nth-child(2) { animation-delay: 0.4s; }
+        .reveal:nth-child(3) { animation-delay: 0.6s; }
+        .reveal:nth-child(4) { animation-delay: 0.8s; }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Меню (Бургер) */
+        .menu-btn {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            z-index: 1000;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .menu-btn span {
+            width: 30px; height: 3px;
+            background: var(--main-green);
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+        .side-menu {
+            position: fixed; top: 0; right: -100%;
+            width: 300px; height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(15px);
+            z-index: 999;
+            transition: 0.5s cubic-bezier(0.77,0.2,0.05,1.0);
+            padding: 80px 30px;
+            border-left: 1px solid var(--glass-border);
+        }
+        .side-menu.active { right: 0; }
+        .side-menu nav ul { list-style: none; padding: 0; }
+        .side-menu nav ul li { margin-bottom: 30px; }
+        .side-menu nav ul li a {
+            color: white; text-decoration: none;
+            font-size: 1.3rem; font-weight: 600; transition: 0.3s;
+        }
+        .side-menu nav ul li a:hover { color: var(--main-green); }
+
+        .menu-content-section { display: none; margin-top: 20px; color: #ccc; line-height: 1.6; }
+        .menu-content-section.active { display: block; animation: fadeInUp 0.5s ease; }
+
+        /* Услуги в меню */
+        .services-list { padding: 0; list-style: none; }
+        .services-list li a {
+            display: block; padding: 10px 0; color: var(--main-green);
+            text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: 0.2s;
+        }
+        .services-list li a:hover { padding-left: 10px; color: white; text-shadow: 0 0 10px var(--main-green); }
+
+        /* Основной интерфейс */
+        header { margin-top: 80px; text-align: center; }
+        header h1 { font-size: 2.5rem; color: var(--main-green); text-shadow: 0 0 15px rgba(0,255,65,0.3); }
+
+        .container { width: 90%; max-width: 450px; display: flex; flex-direction: column; gap: 15px; margin-bottom: 50px;}
+
+        .block {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            transition: 0.3s ease;
+        }
+        .block:hover { border-color: var(--main-green); transform: scale(1.02); }
+        .emoji { font-size: 35px; margin-right: 20px; min-width: 50px; text-align: center; }
+        .title { font-size: 1.2rem; font-weight: 600; }
+
+        /* Spam Block */
+        .spam-card { flex-direction: column; align-items: flex-start; position: relative; overflow: hidden; }
+        .spam-header { display: flex; align-items: center; margin-bottom: 15px; }
+        .spam-form { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+        
+        input, textarea {
+            background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border);
+            border-radius: 12px; padding: 12px; color: white; outline: none; font-family: inherit;
+        }
+        button {
+            background: var(--main-green); color: black; border: none;
+            padding: 12px; border-radius: 12px; font-weight: bold;
+            cursor: pointer; text-transform: uppercase; transition: 0.3s;
+        }
+        button:hover { box-shadow: 0 0 15px var(--main-green); }
+
+        /* Анимация Успеха */
+        #success-overlay {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .success-text {
+            color: var(--main-green);
+            font-weight: 800;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--main-green);
+            margin-top: 10px;
+        }
+        .check-icon { font-size: 50px; color: var(--main-green); }
+
+    </style>
+</head>
+<body>
+
+    <div class="menu-btn" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+    </div>
+
+    <div class="side-menu" id="sideMenu">
+        <nav>
+            <ul>
+                <li><a href="#" onclick="showSection('about')">О @sbpkiller</a></li>
+                <li><a href="#" onclick="toggleMenu()">Переходник</a></li>
+                <li><a href="#" onclick="showSection('services')">Услуги</a></li>
+            </ul>
+        </nav>
+        
+        <div id="about" class="menu-content-section">
+            <h3 style="color: var(--main-green);">Кто такой @sbpkiller?</h3>
+            <p>Это человек, который стоит на страже чистоты Telegram. Он активно борется со злом, мошенниками и скамом в мессенджере, создавая безопасную среду для пользователей и помогая восстанавливать справедливость.</p>
+        </div>
+
+        <div id="services" class="menu-content-section active">
+            <h3 style="color: var(--main-green);">Нажми для связи:</h3>
+            <ul class="services-list">
+                <li><a href="https://t.me/sbpkiller" target="_blank">• Скупаю NFT Подарки</a></li>
+                <li><a href="https://t.me/sbpkiller" target="_blank">• Звёзды (Stars)</a></li>
+                <li><a href="https://t.me/sbpkiller" target="_blank">• Баксы</a></li>
+                <li><a href="https://t.me/sbpkiller" target="_blank">• Каналы</a></li>
+                <li><a href="https://t.me/sbpkiller" target="_blank">• Вериф Фрага</a></li>
+                <li><a href="https://t.me/sbpkiller" target="_blank">• Тонны (TON)</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <header class="reveal">
+        <h1>@sbpkiller</h1>
+    </header>
+
+    <div class="container">
+        <a href="https://t.me/+ebnn293CBq5lMTg0" class="block reveal" target="_blank">
+            <div class="emoji">👨‍💻</div>
+            <div class="title">Канал</div>
+        </a>
+
+        <a href="https://t.me/+BjW_x-lLnVkxNmUy" class="block reveal" target="_blank">
+            <div class="emoji">💬</div>
+            <div class="title">Чат</div>
+        </a>
+
+        <a href="https://t.me/+EC0rBA4KnYJmYjgy" class="block reveal" target="_blank">
+            <div class="emoji">📦</div>
+            <div class="title">Отзывы и сделки</div>
+        </a>
+
+        <div class="block spam-card reveal" id="spamBlock">
+            <div id="form-container" style="width: 100%;">
+                <div class="spam-header">
+                    <div class="emoji">🚫</div>
+                    <div class="title" style="color: #ff4d4d;">Spam Block</div>
+                </div>
+                <form class="spam-form" id="tgForm">
+                    <input type="text" id="user_name" placeholder="Твой @username" required>
+                    <textarea id="user_msg" rows="2" placeholder="Ваше сообщение..." required></textarea>
+                    <button type="submit" id="sendBtn">Отправить</button>
+                </form>
+            </div>
+
+            <div id="success-overlay" style="width: 100%;">
+                <div class="check-icon">✓</div>
+                <div class="success-text">С ВАМИ СКОРО СВЯЖУТСЯ</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- ДАННЫЕ ДЛЯ БОТА ---
+        const BOT_TOKEN = "8286650920:AAGfdc0C9Kfk1D4xGX6yL_iqKLnJ2EW4aJk"; 
+        const CHAT_ID = "8235564490"; 
+
+        // Логика меню
+        function toggleMenu() {
+            const menu = document.getElementById('sideMenu');
+            menu.classList.toggle('active');
+            const spans = document.querySelectorAll('.menu-btn span');
+            if (menu.classList.contains('active')) {
+                spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+                spans[1].style.opacity = '0';
+                spans[2].style.transform = 'rotate(-45deg) translate(7px, -8px)';
+            } else {
+                spans[0].style.transform = 'none';
+                spans[1].style.opacity = '1';
+                spans[2].style.transform = 'none';
+            }
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.menu-content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // Логика отправки формы
+        document.getElementById('tgForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('sendBtn');
+            const user = document.getElementById('user_name').value;
+            const msg = document.getElementById('user_msg').value;
+
+            btn.innerText = "ОТПРАВКА...";
+            btn.disabled = true;
+
+            const fullText = `🔔 *НОВОЕ СООБЩЕНИЕ*\n\n👤 Юзер: ${user}\n📝 Текст: ${msg}`;
+
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: CHAT_ID,
+                        text: fullText,
+                        parse_mode: 'Markdown'
+                    })
+                });
+
+                if (res.ok) {
+                    document.getElementById('form-container').style.display = 'none';
+                    document.getElementById('success-overlay').style.display = 'block';
+                } else {
+                    alert('Ошибка конфигурации бота.');
+                    btn.innerText = "ОТПРАВИТЬ";
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                alert('Ошибка сети.');
+                btn.innerText = "ОТПРАВИТЬ";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
